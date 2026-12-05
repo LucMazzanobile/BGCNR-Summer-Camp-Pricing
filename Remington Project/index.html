@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remington Camp Pricing Tool</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#1d2433; --muted:#5b6475; --line:#e2e5eb;
+    --navy:#1f3a5f; --blue:#2f6fb2;
+    --green:#2e7d4f; --greenbg:#e5f4ea;
+    --amber:#b7791f; --amberbg:#fdf3dc;
+    --red:#c0392b; --redbg:#fbe5e2;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+  header{background:var(--navy);color:#fff;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  header h1{margin:0;font-size:20px;font-weight:650}
+  header p{margin:2px 0 0;opacity:.8;font-size:13px}
+  .hbtns{display:flex;gap:8px}
+  button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid transparent;padding:8px 14px;font-weight:600}
+  .btn-light{background:#fff;color:var(--navy)}
+  .btn-ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+  .wrap{display:grid;grid-template-columns:330px 1fr;gap:20px;padding:20px 24px;align-items:start}
+  @media (max-width:980px){.wrap{grid-template-columns:1fr}}
+  aside{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px 14px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+  @media (max-width:980px){aside{position:static;max-height:none}}
+  details{border-bottom:1px solid var(--line);padding:8px 0}
+  details:last-of-type{border-bottom:none}
+  summary{cursor:pointer;font-weight:650;color:var(--navy);padding:4px 0;list-style:none}
+  summary::before{content:"▸ ";color:var(--muted)}
+  details[open] summary::before{content:"▾ "}
+  .field{display:grid;grid-template-columns:1fr 104px;align-items:center;gap:8px;margin:6px 0}
+  .field label{font-size:13px;color:var(--ink)}
+  .field small{display:block;color:var(--muted);font-size:11.5px}
+  .field input,.field select{width:100%;padding:6px 8px;border:1px solid #cfd5df;border-radius:6px;font:inherit;text-align:right;background:#fbfcfe}
+  .field select{text-align:left}
+  .field input:focus{outline:2px solid var(--blue);border-color:transparent}
+  .row3{display:grid;grid-template-columns:1fr 70px 70px;gap:6px;align-items:center;margin:6px 0;font-size:13px}
+  .row3 input{width:100%;padding:6px 6px;border:1px solid #cfd5df;border-radius:6px;font:inherit;text-align:right;background:#fbfcfe}
+  .row3.head{color:var(--muted);font-size:11.5px;margin-bottom:0}
+  .warn{background:var(--amberbg);color:#7a4f0e;border-radius:8px;padding:8px 10px;font-size:12.5px;margin:6px 0}
+  main{display:flex;flex-direction:column;gap:20px;min-width:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .card h2{margin:0 0 4px;font-size:16px;color:var(--navy)}
+  .card .sub{margin:0 0 12px;color:var(--muted);font-size:13px}
+  .reco{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:12px}
+  @media (max-width:760px){.reco{grid-template-columns:1fr 1fr}}
+  .tile{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fbfcfe}
+  .tile .k{font-size:12px;color:var(--muted)}
+  .tile .v{font-size:22px;font-weight:700;margin-top:2px}
+  .tile .n{font-size:12px;color:var(--muted);margin-top:2px}
+  .tile.main{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .tile.main .k,.tile.main .n{color:rgba(255,255,255,.8)}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  th{white-space:normal;vertical-align:bottom;background:#f1f3f7;color:var(--muted);font-weight:600;font-size:12px}
+  .tablewrap{overflow-x:auto}
+  .pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600}
+  .g{background:var(--greenbg);color:var(--green)}
+  .a{background:var(--amberbg);color:var(--amber)}
+  .r{background:var(--redbg);color:var(--red)}
+  tr.best td{background:#eef4fb}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:4px 0 10px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+  #tree{width:100%;overflow-x:auto}
+  #tree svg{display:block;min-width:960px;width:100%;height:auto}
+  .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  .tabs button{background:#eef1f6;color:var(--navy);padding:6px 12px;font-size:13px}
+  .tabs button.on{background:var(--navy);color:#fff}
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(20,28,40,.55);display:none;align-items:flex-start;justify-content:center;padding:30px 16px;overflow:auto;z-index:50}
+  .modal.open{display:flex}
+  .modal .box{background:#fff;max-width:780px;width:100%;border-radius:14px;padding:24px 28px;position:relative}
+  .modal h2{margin:0 0 6px;color:var(--navy)}
+  .modal h3{margin:20px 0 6px;color:var(--navy);font-size:15px}
+  .modal p,.modal li{font-size:14px}
+  .modal .close{position:absolute;top:14px;right:14px;background:#eef1f6;color:var(--navy)}
+  .formula{background:#f4f6fa;border-radius:8px;padding:8px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;margin:6px 0;white-space:pre-wrap}
+  .analogy{border-left:4px solid var(--blue);background:#f2f7fd;padding:8px 12px;border-radius:0 8px 8px 0;margin:8px 0}
+  footer{padding:0 24px 24px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Remington Clubhouse Summer Camp: Pricing Tool</h1>
+    <p>Boys &amp; Girls Club of New Rochelle · find the lowest weekly price that earns the target margin when enrollment is uncertain</p>
+  </div>
+  <div class="hbtns">
+    <button class="btn-ghost" id="resetBtn" title="Put every input back to its default">Reset to defaults</button>
+    <button class="btn-light" id="howBtn">How it works</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- ================= INPUTS ================= -->
+  <aside id="inputs">
+    <details open>
+      <summary>Prices</summary>
+      <div class="field"><label>Option 1: keep today's price<small>$/week</small></label><input type="number" step="0.01" data-k="p1"></div>
+      <div class="field"><label>Option 2: modest raise<small>$/week (default +10%)</small></label><input type="number" step="0.01" data-k="p2"></div>
+      <div class="field"><label>Option 3: full raise<small>$/week (default +15%)</small></label><input type="number" step="0.01" data-k="p3"></div>
+      <p class="note" style="margin:2px 0 6px">Option 4 is calculated for you: the lowest single price that averages the target margin.</p>
+      <div class="field"><label>Price ceiling<small>highest price families will accept</small></label><input type="number" step="0.01" data-k="ceiling"></div>
+      <div class="field"><label>Target net margin<small>%</small></label><input type="number" step="0.1" data-k="target" data-pct></div>
+      <div class="field"><label>Share of fees collected<small>% of list price actually paid</small></label><input type="number" step="0.1" data-k="collect" data-pct></div>
+      <div class="field"><label>Camp weeks</label><input type="number" step="1" data-k="weeks"></div>
+    </details>
+
+    <details open>
+      <summary>Enrollment (the uncertain part)</summary>
+      <div class="row3 head"><span>Scenario</span><span style="text-align:right">Campers/wk</span><span style="text-align:right">Chance %</span></div>
+      <div class="row3"><span>High</span><input type="number" step="1" data-k="n0"><input type="number" step="0.1" data-k="q0" data-pct></div>
+      <div class="row3"><span>Middle</span><input type="number" step="1" data-k="n1"><input type="number" step="0.1" data-k="q1" data-pct></div>
+      <div class="row3"><span>Low</span><input type="number" step="1" data-k="n2"><input type="number" step="0.1" data-k="q2" data-pct></div>
+      <div id="probWarn" class="warn" style="display:none"></div>
+    </details>
+
+    <details open>
+      <summary>Trip budget</summary>
+      <div class="field"><label>Trip budget cut<small>used in the summary and tree</small></label>
+        <select data-k="cutSel"></select></div>
+    </details>
+
+    <details>
+      <summary>Trip costs</summary>
+      <div class="row3 head"><span>Cut levels to compare</span><span></span><span></span></div>
+      <div class="row3"><span>Levels (%)</span><input type="number" step="1" data-k="cut0" data-pct><input type="number" step="1" data-k="cut1" data-pct></div>
+      <div class="row3"><span></span><input type="number" step="1" data-k="cut2" data-pct><input type="number" step="1" data-k="cut3" data-pct></div>
+      <div class="field"><label>Trips per camper per week</label><input type="number" step="0.5" data-k="tripsWk"></div>
+      <div class="field"><label>Admission per person<small>$ per trip, campers and staff</small></label><input type="number" step="0.5" data-k="adm"></div>
+      <div class="field"><label>Cost per bus<small>$ per trip</small></label><input type="number" step="1" data-k="busCost"></div>
+      <div class="field"><label>Seats per bus</label><input type="number" step="1" data-k="seats"></div>
+      <div class="field"><label>Inflatables<small>$ per week</small></label><input type="number" step="10" data-k="infl"></div>
+    </details>
+
+    <details>
+      <summary>Staff and pay</summary>
+      <div class="field"><label>Leadership &amp; specialists<small>$ per week, fixed (director, 2 ADs, 3 specialists, front desk)</small></label><input type="number" step="10" data-k="lead"></div>
+      <div class="field"><label>Age groups<small>1 group lead each</small></label><input type="number" step="1" data-k="groups"></div>
+      <div class="field"><label>Group lead pay<small>$/hour</small></label><input type="number" step="0.5" data-k="ydsRate"></div>
+      <div class="field"><label>Group lead hours<small>per week</small></label><input type="number" step="1" data-k="ydsHrs"></div>
+      <div class="field"><label>Counselor pay<small>$/hour</small></label><input type="number" step="0.5" data-k="ydpRate"></div>
+      <div class="field"><label>Counselor hours<small>per week</small></label><input type="number" step="1" data-k="ydpHrs"></div>
+      <div class="field"><label>Club ratio<small>campers per staff (BGCNR practice)</small></label><input type="number" step="1" data-k="ratio"></div>
+      <div class="field"><label>Legal ratio<small>campers per staff (NY minimum)</small></label><input type="number" step="1" data-k="legal"></div>
+      <div class="field"><label>Fringe multiplier<small>benefits</small></label><input type="number" step="0.01" data-k="fringe"></div>
+      <div class="field"><label>Salary calibration<small>multiplier from Mascaro 2026 actuals</small></label><input type="number" step="0.0001" data-k="salcal"></div>
+    </details>
+
+    <details>
+      <summary>Other costs</summary>
+      <div class="field"><label>Supplies &amp; T-shirts<small>$ per camper-week</small></label><input type="number" step="0.5" data-k="supplies"></div>
+      <div class="field"><label>Food<small>$ per season</small></label><input type="number" step="50" data-k="food"></div>
+      <div class="field"><label>Fixed program costs<small>$ per season</small></label><input type="number" step="100" data-k="fixed"></div>
+    </details>
+  </aside>
+
+  <!-- ================= RESULTS ================= -->
+  <main>
+    <nav class="tabs" id="tabs">
+      <button data-tab="sum" class="on">1 · Summary</button>
+      <button data-tab="tree">2 · Decision tree</button>
+      <button data-tab="scen">3 · Scenario check</button>
+      <button data-tab="cuts">4 · Trip cuts</button>
+    </nav>
+
+    <section class="card tab" id="tab-sum">
+      <h2>Recommendation</h2>
+      <p class="sub" id="recoSub"></p>
+      <div class="reco" id="recoTiles"></div>
+      <p class="note" id="recoNote"></p>
+      <h2 style="margin-top:22px">How each price option does</h2>
+      <p class="sub">One price is set before registration opens and kept all summer. Averages weight each enrollment scenario by its chance.</p>
+      <div class="tablewrap"><table id="treeTable"></table></div>
+    </section>
+
+    <section class="card tab" id="tab-tree" hidden>
+      <h2>Decision tree</h2>
+      <p class="sub" id="treeSub"></p>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--green)"></i>Meets target margin</span>
+        <span><i class="sw" style="background:var(--amber)"></i>Profit, but below target</span>
+        <span><i class="sw" style="background:var(--red)"></i>Loss</span>
+        <span><i class="sw" style="background:#fff;border:2px solid var(--blue)"></i>Recommended price</span>
+      </div>
+      <div id="tree"></div>
+    </section>
+
+    <section class="card tab" id="tab-scen" hidden>
+      <h2>Scenario check: what each enrollment level would need on its own</h2>
+      <p class="sub">This is a reference, not a pricing option. For each enrollment level, the optimizer picks the cheapest staff and buses that meet every rule, then finds the price that would earn the target margin if that enrollment were certain. It shows how much room the ceiling leaves in each scenario.</p>
+      <div class="tablewrap"><table id="lpTable"></table></div>
+    </section>
+
+    <section class="card tab" id="tab-cuts" hidden>
+      <h2>Trip-cut comparison</h2>
+      <p class="sub">Cutting the trip budget lowers buses, admissions and inflatables by that percent. For each cut: the lowest single price that averages the target, and the average margin at each fixed price.</p>
+      <div class="tablewrap"><table id="cutTable"></table></div>
+      <p class="note" id="cutNote"></p>
+    </section>
+  </main>
+</div>
+
+<footer>All math runs in your browser. Nothing is sent anywhere, and edits are not saved when you close the page (use Reset to return to the defaults).</footer>
+
+<!-- ================= HOW IT WORKS ================= -->
+<div class="modal" id="how">
+  <div class="box">
+    <button class="close" id="howClose">Close</button>
+    <h2>How it works</h2>
+    <p>This tool answers one question for the camp director: <b>what is the lowest weekly price that still earns the target margin (12%), given that we don't know yet how many campers will sign up?</b></p>
+
+    <div class="analogy">Think of it like planning a party before RSVPs come in. You must set the ticket price now, but the guest count is a guess. Step 1 asks "if exactly this many people come, what's the cheapest ticket that still covers the bill plus a cushion?" Step 2 asks "since I don't know who's coming, which ticket price works out best on average, and how often would I come up short?"</div>
+
+    <h3>1. The money in</h3>
+    <div class="formula">Revenue = campers per week × weeks × price × share of fees collected</div>
+    <p>Only about 75% of list fees are actually collected (based on the Mascaro camp's 2026 actuals), so every $1 of list price brings in about $0.75.</p>
+
+    <h3>2. The money out</h3>
+    <ul>
+      <li><b>Leadership &amp; specialists:</b> a fixed weekly payroll, whatever the enrollment.</li>
+      <li><b>Group leads:</b> one per age group, paid hourly.</li>
+      <li><b>Counselors:</b> enough that leads + counselors cover the club's 1-per-7 ratio (and the state's 1-per-12 minimum).</li>
+      <li>All pay is multiplied by the <b>fringe</b> rate (benefits) and a <b>salary calibration</b> factor, which makes the model match what Mascaro actually spent on payroll in 2026.</li>
+      <li><b>Trips:</b> every camper and staff member pays admission; buses are counted so there's a seat for everyone; inflatables are a weekly rental.</li>
+      <li><b>Supplies</b> per camper-week, <b>food</b> and <b>fixed program costs</b> per season.</li>
+      <li>A <b>trip cut</b> shrinks buses, admissions and inflatables by that percentage.</li>
+    </ul>
+
+    <h3>3. The four price options</h3>
+    <p>The club sets <b>one price before registration opens</b> and keeps it all summer. The tree compares four such prices: today's $350, +10% ($385), +15% ($402.50), and a fourth price the tool calculates, <b>the lowest single price whose average margin reaches 12%</b>.</p>
+    <div class="formula">lowest price averaging 12% = average season cost ÷ (0.88 × average campers × weeks × share collected)</div>
+    <p>"Average" means weighted by each scenario's chance (75% / 20% / 5%). If that price is above the ceiling, it is marked as not allowed.</p>
+
+    <h3>4. Staffing and buses (the optimizer)</h3>
+    <p>For each enrollment scenario, the tool does what Excel Solver does with whole-number constraints: it finds the cheapest number of group leads, counselors and buses that meets every rule:</p>
+    <div class="formula">leads + counselors ≥ campers ÷ 7  and  ≥ campers ÷ 12
+leads ≥ number of age groups
+48 × buses ≥ campers + staff
+0.88 × revenue − cost ≥ 0      (keeps 12% of revenue as margin)
+price ≤ ceiling</div>
+    <p>The <b>Scenario check</b> tab shows, for reference, the price each scenario would need if you knew enrollment in advance. It is not a pricing option. It shows which scenarios fit under the ceiling.</p>
+    <p>Why "0.88 × revenue − cost ≥ 0"? Margin is profit ÷ revenue. Saying margin ≥ 12% is the same as saying cost ≤ 88% of revenue, and writing it that way keeps the rule a straight line, which is what a linear program needs.</p>
+
+    <h3>5. The decision tree</h3>
+    <p>The square on the left is the decision the director controls: the price. Each price leads to a circle, the chance event the director doesn't control: enrollment. Each circle splits into the three enrollment outcomes, with their chances.</p>
+    <ul>
+      <li><b>Average profit</b> = each scenario's profit × its chance, added up.</li>
+      <li><b>Average margin</b> = average profit ÷ average revenue.</li>
+      <li><b>Chance of missing the target</b> = total chance of the scenarios below 12%.</li>
+      <li><b>Chance of a loss</b> = total chance of the scenarios where profit is negative.</li>
+    </ul>
+
+    <h3>6. The recommendation</h3>
+    <p>Line the four prices up from cheapest to most expensive and pick the first one under the ceiling whose average margin reaches the target. The Trip cuts tab repeats this for each trip cut, so you can see how much trimming trips lets the club lower the price.</p>
+
+    <h3>Colors</h3>
+    <p><span class="pill g">Green</span> margin at or above target · <span class="pill a">Amber</span> profitable but below target · <span class="pill r">Red</span> a loss.</p>
+  </div>
+</div>
+
+<script>
+/* ---------------- DEFAULTS ---------------- */
+const DEFAULTS = {
+  p1:350, p2:385, p3:402.5, ceiling:402.5, target:0.12, collect:0.75, weeks:7,
+  n0:150, q0:0.75, n1:130, q1:0.20, n2:110, q2:0.05,
+  cut0:0, cut1:0.20, cut2:0.30, cut3:0.40, cutSel:0,
+  tripsWk:1, adm:23, busCost:1089, seats:48, infl:1000,
+  lead:5440, groups:4, ydsRate:20, ydsHrs:40, ydpRate:18, ydpHrs:30, ratio:7, legal:12,
+  fringe:1.15, salcal:1.2890,
+  supplies:8.5, food:800, fixed:10000
+};
+let S = {...DEFAULTS};
+
+const $ = s => document.querySelector(s);
+const fmt$ = (v,d=0) => (v<0?"−$":"$") + Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtPct = (v,d=1) => (v*100).toFixed(d) + "%";
+const EPS = 1e-6;
+
+/* ---------------- INPUT WIRING ---------------- */
+function roundPct(v){ return Math.round(v*100*1000)/1000; }
+function fillInputs(){
+  document.querySelectorAll("[data-k]").forEach(el=>{
+    const k = el.dataset.k;
+    if(k==="cutSel") return;
+    el.value = el.hasAttribute("data-pct") ? roundPct(S[k]) : S[k];
+  });
+  fillCutSelect();
+}
+function cuts(){ return [S.cut0,S.cut1,S.cut2,S.cut3]; }
+function fillCutSelect(){
+  const sel = document.querySelector('[data-k="cutSel"]');
+  sel.innerHTML = cuts().map((c,i)=>`<option value="${i}">${roundPct(c)}% cut</option>`).join("");
+  sel.value = S.cutSel;
+}
+document.querySelectorAll("[data-k]").forEach(el=>{
+  el.addEventListener("input", ()=>{
+    const k = el.dataset.k;
+    if(k==="cutSel"){ S.cutSel = +el.value; render(); return; }
+    let v = parseFloat(el.value);
+    if(!isFinite(v)) return;
+    if(el.hasAttribute("data-pct")) v = v/100;
+    S[k] = v;
+    if(k.startsWith("cut")) fillCutSelect();
+    render();
+  });
+});
+document.querySelectorAll("#tabs button").forEach(btn=>btn.onclick=()=>{
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===btn));
+  document.querySelectorAll(".tab").forEach(t=>t.hidden = t.id!=="tab-"+btn.dataset.tab);
+});
+$("#resetBtn").onclick = ()=>{ S = {...DEFAULTS}; fillInputs(); render(); };
+$("#howBtn").onclick = ()=> $("#how").classList.add("open");
+$("#howClose").onclick = ()=> $("#how").classList.remove("open");
+$("#how").addEventListener("click", e=>{ if(e.target.id==="how") $("#how").classList.remove("open"); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") $("#how").classList.remove("open"); });
+
+/* ---------------- MODEL ---------------- */
+function payMult(){ return S.weeks * S.fringe * S.salcal; }
+
+// Season cost for a given enrollment, staffing plan and trip cut
+function seasonCost(N, yds, ydp, buses, cut){
+  const pay = (S.lead + yds*S.ydsRate*S.ydsHrs + ydp*S.ydpRate*S.ydpHrs) * payMult();
+  const tripsGross = (S.tripsWk*buses*S.busCost + S.tripsWk*(N+yds+ydp)*S.adm + S.infl) * S.weeks;
+  const trips = tripsGross*(1-cut);
+  const other = S.supplies*N*S.weeks + S.food + S.fixed;
+  return {total: pay+trips+other, pay, trips, other};
+}
+
+// Integer program: minimize price s.t. margin >= target, staffing rules, bus seats, price <= ceiling.
+// Price only appears on the revenue side, so the lowest price comes from the cheapest staffing plan
+// that satisfies the rules. We enumerate every whole-number plan and keep the cheapest.
+function solveScenario(N, cut){
+  let best=null;
+  const g = Math.max(0, Math.round(S.groups));
+  const needStaff = Math.max(N/Math.max(S.ratio,EPS), N/Math.max(S.legal,EPS));
+  for(let yds=g; yds<=g+30; yds++){
+    const ydpMin = Math.max(0, Math.ceil(needStaff - yds - EPS));
+    for(let ydp=ydpMin; ydp<=ydpMin+3; ydp++){       // extra counselors only add cost; a few checked for completeness
+      const buses = S.tripsWk>0 ? Math.max(0, Math.ceil((N+yds+ydp)/Math.max(S.seats,1) - EPS)) : 0;
+      const c = seasonCost(N,yds,ydp,buses,cut);
+      if(!best || c.total < best.cost.total - EPS) best = {yds,ydp,buses,cost:c};
+    }
+  }
+  const revPerDollar = N*S.weeks*S.collect;
+  const price = best.cost.total / ((1-S.target)*revPerDollar);
+  return {...best, N, price, feasible: price <= S.ceiling + 1e-9};
+}
+
+function evalScenario(N, price, plan){
+  const rev = N*S.weeks*price*S.collect;
+  const profit = rev - plan.cost.total;
+  return {rev, profit, margin: rev ? profit/rev : 0};
+}
+
+function probs(){
+  const raw=[S.q0,S.q1,S.q2]; const sum=raw.reduce((a,b)=>a+b,0);
+  return {p: sum>0 ? raw.map(x=>x/sum) : [1/3,1/3,1/3], sum};
+}
+
+function buildTree(cut){
+  const Ns=[S.n0,S.n1,S.n2]; const {p}=probs();
+  const plans = Ns.map(N=>solveScenario(N,cut));
+  // Lowest single up-front price whose AVERAGE margin hits the target:
+  // E[profit]/E[revenue] >= t  <=>  price >= E[cost] / ((1-t) * E[campers] * weeks * collected)
+  const eCost = plans.reduce((a,pl,i)=>a+p[i]*pl.cost.total,0);
+  const eRevPerDollar = Ns.reduce((a,N,i)=>a+p[i]*N*S.weeks*S.collect,0);
+  const pStar = eCost/((1-S.target)*eRevPerDollar);
+  const opts = [
+    {name:"Keep "+fmt$(S.p1,2), short:fmt$(S.p1,2), price:S.p1},
+    {name:"Raise to "+fmt$(S.p2,2), short:fmt$(S.p2,2), price:S.p2},
+    {name:"Raise to "+fmt$(S.p3,2), short:fmt$(S.p3,2), price:S.p3},
+    {name:"Lowest price averaging "+roundPct(S.target)+"% ("+fmt$(pStar,2)+")", short:fmt$(pStar,2), price:pStar, calc:true}
+  ];
+  opts.forEach(o=>{
+    o.overCeiling = o.price > S.ceiling + 1e-9;
+    o.leaves = Ns.map((N,i)=>({N, prob:p[i], price:o.price, plan:plans[i], ...evalScenario(N,o.price,plans[i])}));
+    o.eProfit = o.leaves.reduce((a,l)=>a+l.prob*l.profit,0);
+    const eRev = o.leaves.reduce((a,l)=>a+l.prob*l.rev,0);
+    o.eMargin = eRev ? o.eProfit/eRev : 0;
+    o.pMiss = o.leaves.reduce((a,l)=>a+(l.margin < S.target-EPS ? l.prob:0),0);
+    o.pLoss = o.leaves.reduce((a,l)=>a+(l.profit < -EPS ? l.prob:0),0);
+    o.meets = o.eMargin >= S.target - EPS && !o.overCeiling;
+  });
+  const ranked = opts.map((o,i)=>({o,i})).sort((a,b)=>a.o.price-b.o.price);
+  const rec = ranked.find(r=>r.o.meets);
+  return {opts, plans, pStar, recIdx: rec ? rec.i : -1};
+}
+
+function cls(margin, profit){
+  if(profit < -EPS) return "r";
+  if(margin >= S.target - EPS) return "g";
+  return "a";
+}
+const COLORS = {g:"#2e7d4f", a:"#b7791f", r:"#c0392b"};
+
+/* ---------------- RENDER ---------------- */
+function render(){
+  // probability check
+  const {sum} = probs();
+  const w = $("#probWarn");
+  if(Math.abs(sum-1)>1e-6){ w.style.display="block"; w.textContent=`Chances add to ${fmtPct(sum,1)}, not 100%. The tool scales them to 100% so the math still works.`; }
+  else w.style.display="none";
+
+  const cut = cuts()[S.cutSel] ?? 0;
+  const T = buildTree(cut);
+
+  renderLP(cut, T.plans);
+  renderTree(T, cut);
+  renderTreeTable(T);
+  renderCuts();
+  renderReco(T, cut);
+}
+
+function renderLP(cut, plans){
+  const Ns=[S.n0,S.n1,S.n2], {p}=probs(), names=["High","Middle","Low"];
+  let h = `<tr><th>Scenario</th><th>Campers/wk</th><th>Chance</th><th>Group leads</th><th>Counselors</th><th>Buses per trip</th><th>Season cost</th><th>Price needed for ${roundPct(S.target)}%</th><th>vs. ${fmt$(S.p1,0)}</th><th>Status</th></tr>`;
+  plans.forEach((pl,i)=>{
+    const inc = pl.price/S.p1-1;
+    h += `<tr><td>${names[i]}</td><td>${Ns[i]}</td><td>${fmtPct(p[i],0)}</td><td>${pl.yds}</td><td>${pl.ydp}</td><td>${pl.buses}</td><td>${fmt$(pl.cost.total)}</td><td><b>${fmt$(pl.price,2)}</b></td><td>${inc>=0?"+":""}${fmtPct(inc,1)}</td>
+      <td>${pl.feasible ? '<span class="pill g">Under ceiling</span>' : `<span class="pill r">Above ceiling</span>`}</td></tr>`;
+  });
+  $("#lpTable").innerHTML = h + `<tr><td colspan="10" style="text-align:left;color:var(--muted);white-space:normal">Trip cut in use: ${fmtPct(cut,0)}. Change it under Trip budget on the left.</td></tr>`;
+}
+
+function renderTree(T, cut){
+  $("#treeSub").textContent = `Square = the one price set before registration. Circles = enrollment, which the club doesn't control. Each row shows the margin and profit if that enrollment happens. Trip cut in use: ${fmtPct(cut,0)}.`;
+  const TINT = {g:"#e7f4ec", a:"#fcf1dc", r:"#fbe4e1"};
+  const W=1240, rowH=42, gap=30, top=40;
+  const H = top + 12*rowH + 3*gap + 10;
+  const dx=30, cx=420, wkX=548, pX=604, lx=640;
+  const dy = top + (12*rowH + 3*gap)/2;
+  // right-aligned numeric columns inside leaves, staff text left-aligned
+  const col = {m:lx+86, p:lx+196, pr:lx+330, st:lx+366};
+  const NUM = `font-variant-numeric="tabular-nums" style="font-variant-numeric:tabular-nums"`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif">`;
+  const hy = 16, hd = (t,x,anc)=>`<text x="${x}" y="${hy}" font-size="10.5" font-weight="600" fill="#8a93a3" text-anchor="${anc}" letter-spacing=".6">${t}</text>`;
+  s += hd("PRICING OPTION", cx-28, "end");
+  s += hd("CAMPERS", wkX, "end") + hd("CHANCE", pX, "end");
+  s += hd("MARGIN", col.m, "end") + hd("PROFIT", col.p, "end") + hd("PRICE", col.pr, "end") + hd("STAFF &amp; BUSES", col.st, "start");
+  s += `<line x1="${dx}" x2="${W}" y1="${hy+9}" y2="${hy+9}" stroke="#e8ebf0"/>`;
+  // group bands first, so branch lines draw on top
+  T.opts.forEach((o,oi)=>{
+    const y0 = top + oi*3*rowH + oi*gap + 2, isRec = oi===T.recIdx;
+    s += `<rect x="${cx-275}" y="${y0}" width="${W-(cx-275)}" height="${rowH*3-4}" rx="10" fill="${isRec?"#f2f7fd":"#fafbfc"}" ${isRec?'stroke="#cfe0f3"':''}/>`;
+  });
+  T.opts.forEach((o,oi)=>{
+    const ys = [0,1,2].map(li=> top + (oi*3+li)*rowH + oi*gap + rowH/2);
+    const cy = ys[1];
+    const isRec = oi===T.recIdx;
+    const stroke = isRec ? "#2f6fb2" : "#b5bcc8";
+    const sw = isRec ? 2.4 : 1.4;
+    s += `<path d="M${dx+40} ${dy} C ${dx+150} ${dy}, ${cx-260} ${cy}, ${cx-140} ${cy} L ${cx-15} ${cy}" fill="none" stroke="${stroke}" stroke-width="${sw}"/>`;
+    s += `<text x="${cx-28}" y="${cy-8}" font-size="14" font-weight="700" fill="#1d2433" text-anchor="end" ${NUM}>${o.short}${isRec?"  ★":""}</text>`;
+    if(o.calc) s += `<text x="${cx-28}" y="${cy-25}" font-size="10.5" font-weight="600" fill="#5b6475" text-anchor="end" letter-spacing=".3">LOWEST PRICE AVERAGING ${roundPct(S.target)}%</text>`;
+    if(o.overCeiling) s += `<text x="${cx-28}" y="${cy+31}" font-size="11" font-weight="600" fill="#c0392b" text-anchor="end">above the ${fmt$(S.ceiling,2)} ceiling</text>`;
+    const c = cls(o.eMargin, o.eProfit);
+    s += `<text x="${cx-28}" y="${cy+16}" font-size="11.5" fill="#5b6475" text-anchor="end" ${NUM}>avg margin <tspan font-weight="700" fill="${COLORS[c]}">${fmtPct(o.eMargin)}</tspan> · avg profit ${fmt$(o.eProfit)}</text>`;
+    s += `<circle cx="${cx}" cy="${cy}" r="14" fill="#fff" stroke="${stroke}" stroke-width="${isRec?2.4:1.8}"/>`;
+    o.leaves.forEach((l,li)=>{
+      const y=ys[li], k=cls(l.margin,l.profit);
+      s += `<path d="M${cx+14} ${cy} C ${cx+50} ${cy}, ${cx+40} ${y}, ${cx+80} ${y} L ${lx} ${y}" fill="none" stroke="${stroke}" stroke-width="${isRec?1.8:1.1}"/>`;
+      // label pill sitting on the branch line
+      s += `<rect x="${wkX-62}" y="${y-11}" width="${pX-wkX+70}" height="22" rx="11" fill="#fff" stroke="#e2e5eb"/>`;
+      s += `<text x="${wkX}" y="${y+4}" font-size="12" font-weight="650" fill="#1d2433" text-anchor="end" ${NUM}>${l.N}/wk</text>`;
+      s += `<text x="${pX}" y="${y+4}" font-size="12" fill="#5b6475" text-anchor="end" ${NUM}>${fmtPct(l.prob,0)}</text>`;
+      // leaf: tinted card with colored accent bar
+      s += `<rect x="${lx}" y="${y-15}" width="${W-lx-2}" height="30" rx="7" fill="${TINT[k]}"/>`;
+      s += `<rect x="${lx}" y="${y-15}" width="6" height="30" rx="3" fill="${COLORS[k]}"/>`;
+      const priceTxt = fmt$(l.price,2);
+      const capped = false;
+      s += `<text y="${y+4.5}" font-size="12.5" fill="#1d2433" ${NUM}>`
+        + `<tspan x="${col.m}" text-anchor="end" font-weight="700" fill="${COLORS[k]}">${fmtPct(l.margin)}</tspan>`
+        + `<tspan x="${col.p}" text-anchor="end">${fmt$(l.profit)}</tspan>`
+        + `<tspan x="${col.pr}" text-anchor="end">${priceTxt}${capped?"*":""}</tspan>`
+        + `<tspan x="${col.st}" text-anchor="start" fill="#5b6475">${l.plan.yds} leads · ${l.plan.ydp} counselors · ${l.plan.buses} buses</tspan></text>`;
+    });
+  });
+  s += `<rect x="${dx}" y="${dy-20}" width="40" height="40" fill="#1f3a5f" rx="5"/>`;
+  s += `<text x="${dx+20}" y="${dy+38}" font-size="11.5" font-weight="600" fill="#5b6475" text-anchor="middle">Price</text>`;
+  s += `</svg>`;
+  $("#tree").innerHTML = s;
+}
+
+function renderTreeTable(T){
+  const Ns=[S.n0,S.n1,S.n2];
+  let h = `<tr><th>Price option</th><th>Weekly price</th>${Ns.map(n=>`<th>Margin if ${n}/wk</th>`).join("")}<th>Avg profit</th><th>Avg margin</th><th>Chance of missing ${roundPct(S.target)}%</th><th>Chance of a loss</th></tr>`;
+  T.opts.forEach((o,i)=>{
+    const nm = o.calc ? "Lowest price averaging "+roundPct(S.target)+"%" : o.name;
+    h += `<tr class="${i===T.recIdx?"best":""}"><td>${nm}${i===T.recIdx?" ★":""}${o.overCeiling?' <span class="pill r">above ceiling</span>':''}</td><td><b>${fmt$(o.price,2)}</b></td>${o.leaves.map(l=>`<td><span class="pill ${cls(l.margin,l.profit)}">${fmtPct(l.margin)}</span></td>`).join("")}
+      <td>${fmt$(o.eProfit)}</td><td><span class="pill ${cls(o.eMargin,o.eProfit)}">${fmtPct(o.eMargin)}</span></td><td>${fmtPct(o.pMiss,0)}</td><td>${fmtPct(o.pLoss,0)}</td></tr>`;
+  });
+  $("#treeTable").innerHTML = h;
+}
+
+function renderCuts(){
+  const fixed=[S.p1,S.p2,S.p3];
+  let h = `<tr><th>Trip cut</th><th>Lowest single price averaging ${roundPct(S.target)}%</th>${fixed.map(p=>`<th>Avg margin at ${fmt$(p,2)}</th>`).join("")}<th>Recommended at this cut</th></tr>`;
+  let overall=null;
+  cuts().forEach((c,ci)=>{
+    const T = buildTree(c);
+    const rec = T.recIdx>=0 ? T.opts[T.recIdx] : null;
+    if(rec && (!overall || rec.price < overall.price - EPS)) overall={price:rec.price, cut:c};
+    const over = T.pStar > S.ceiling + 1e-9;
+    h += `<tr class="${ci===S.cutSel?"best":""}"><td>${fmtPct(c,0)}${ci===S.cutSel?" (in use)":""}</td>
+      <td>${over?`<span class="pill r">${fmt$(T.pStar,2)} · above ceiling</span>`:`<b>${fmt$(T.pStar,2)}</b>`}</td>
+      ${T.opts.slice(0,3).map(o=>`<td><span class="pill ${cls(o.eMargin,o.eProfit)}">${fmtPct(o.eMargin)}</span></td>`).join("")}
+      <td style="text-align:left">${rec ? fmt$(rec.price,2) : '<span class="pill r">No price under the ceiling</span>'}</td></tr>`;
+  });
+  $("#cutTable").innerHTML = h;
+  $("#cutNote").innerHTML = (overall
+    ? `The deeper the trip cut, the lower the price can go. A bigger cut also means fewer or cheaper trips for campers, so the cut is a program decision as much as a pricing one.`
+    : `No trip cut lets a price under the ${fmt$(S.ceiling,2)} ceiling average ${roundPct(S.target)}%.`);
+}
+
+function renderReco(T, cut){
+  const rec = T.recIdx>=0 ? T.opts[T.recIdx] : null;
+  $("#recoSub").textContent = `One price for the whole summer, with a ${fmtPct(cut,0)} trip budget cut. The lowest price whose average margin reaches ${roundPct(S.target)}%:`;
+  const tiles = rec ? [
+    {k:"Recommended weekly price", v: fmt$(rec.price,2), n: (rec.calc ? "lowest price averaging "+roundPct(S.target)+"%" : rec.name) + " · " + (rec.price/S.p1-1>=0?"+":"") + fmtPct(rec.price/S.p1-1) + " vs. " + fmt$(S.p1,0), main:true},
+    {k:"Average margin", v: fmtPct(rec.eMargin), n:"target "+roundPct(S.target)+"%"},
+    {k:"Average profit", v: fmt$(rec.eProfit), n:"per season"},
+    {k:"Chance of missing target / loss", v: fmtPct(rec.pMiss,0)+" / "+fmtPct(rec.pLoss,0), n:"depends on enrollment"}
+  ] : [
+    {k:"Recommended weekly price", v:"None", n:"no price under the "+fmt$(S.ceiling,2)+" ceiling averages "+roundPct(S.target)+"%", main:true},
+    {k:"Price that would be needed", v: fmt$(T.pStar,2), n:"above the ceiling"},
+    {k:"Best average margin under ceiling", v: fmtPct(Math.max(...T.opts.filter(o=>!o.overCeiling).map(o=>o.eMargin))), n:"target "+roundPct(S.target)+"%"},
+    {k:"Options", v:"Trip cut", n:"see the Trip cuts tab"}
+  ];
+  $("#recoTiles").innerHTML = tiles.map(t=>`<div class="tile ${t.main?"main":""}"><div class="k">${t.k}</div><div class="v">${t.v}</div><div class="n">${t.n}</div></div>`).join("");
+  const fixedOk = T.opts.slice(0,3).filter(o=>o.meets).sort((a,b)=>a.price-b.price)[0];
+  $("#recoNote").textContent = rec
+    ? (rec.calc && fixedOk ? `If you'd rather use a round number, ${fmt$(fixedOk.price,2)} also averages ${fmtPct(fixedOk.eMargin)}.` : rec.calc ? `None of the three set prices averages ${roundPct(S.target)}% under this trip cut, so the calculated price is the recommendation.` : "")
+    + (rec.pMiss>0 ? ` The margin is an average: in the lower-enrollment scenarios it falls short (${fmtPct(rec.pMiss,0)} chance).` : "")
+    : `Try a trip cut or check the inputs.`;
+}
+
+fillInputs();
+render();
+</script>
+</body>
+</html>

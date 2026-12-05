@@ -56,7 +56,7 @@
   table{border-collapse:collapse;width:100%;font-size:13px}
   th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
   th:first-child,td:first-child{text-align:left}
-  th{background:#f1f3f7;color:var(--muted);font-weight:600;font-size:12px}
+  th{white-space:normal;vertical-align:bottom;background:#f1f3f7;color:var(--muted);font-weight:600;font-size:12px}
   .tablewrap{overflow-x:auto}
   .pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600}
   .g{background:var(--greenbg);color:var(--green)}
@@ -67,7 +67,7 @@
   .legend span{display:inline-flex;align-items:center;gap:6px}
   .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
   #tree{width:100%;overflow-x:auto}
-  #tree svg{display:block;min-width:820px;width:100%;height:auto}
+  #tree svg{display:block;min-width:960px;width:100%;height:auto}
   .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
   .tabs button{background:#eef1f6;color:var(--navy);padding:6px 12px;font-size:13px}
   .tabs button.on{background:var(--navy);color:#fff}
@@ -399,45 +399,67 @@ function renderLP(cut, plans){
   plans.forEach((pl,i)=>{
     const inc = pl.price/S.p1-1;
     h += `<tr><td>${names[i]}</td><td>${Ns[i]}</td><td>${fmtPct(p[i],0)}</td><td>${pl.yds}</td><td>${pl.ydp}</td><td>${pl.buses}</td><td>${fmt$(pl.cost.total)}</td><td><b>${fmt$(pl.price,2)}</b></td><td>${inc>=0?"+":""}${fmtPct(inc,1)}</td>
-      <td>${pl.feasible ? '<span class="pill g">Feasible</span>' : `<span class="pill r">Not feasible: above ${fmt$(S.ceiling,2)} ceiling</span>`}</td></tr>`;
+      <td>${pl.feasible ? '<span class="pill g">Feasible</span>' : `<span class="pill r">Not feasible (over ceiling)</span>`}</td></tr>`;
   });
   $("#lpTable").innerHTML = h + `<tr><td colspan="10" style="text-align:left;color:var(--muted);white-space:normal">Trip cut in use: ${fmtPct(cut,0)}. Change it under Trips on the left.</td></tr>`;
 }
 
 function renderTree(T, cut){
   $("#treeSub").textContent = `Square = the price decision. Circles = enrollment chance. Each leaf shows the margin and profit if that enrollment happens. Trip cut in use: ${fmtPct(cut,0)}.`;
-  const W=980, rowH=46, gap=22, top=20;
-  const leafCount = 12;
-  const H = top*2 + leafCount*rowH + 3*gap;
-  const dx=40, dy=H/2, cx=360, lx=560;
+  const TINT = {g:"#e7f4ec", a:"#fcf1dc", r:"#fbe4e1"};
+  const W=1240, rowH=42, gap=30, top=40;
+  const H = top + 12*rowH + 3*gap + 10;
+  const dx=30, cx=420, wkX=548, pX=604, lx=640;
+  const dy = top + (12*rowH + 3*gap)/2;
+  // right-aligned numeric columns inside leaves, staff text left-aligned
+  const col = {m:lx+86, p:lx+196, pr:lx+330, st:lx+366};
+  const NUM = `font-variant-numeric="tabular-nums" style="font-variant-numeric:tabular-nums"`;
   let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif">`;
+  const hy = 16, hd = (t,x,anc)=>`<text x="${x}" y="${hy}" font-size="10.5" font-weight="600" fill="#8a93a3" text-anchor="${anc}" letter-spacing=".6">${t}</text>`;
+  s += hd("PRICING OPTION", cx-28, "end");
+  s += hd("CAMPERS", wkX, "end") + hd("CHANCE", pX, "end");
+  s += hd("MARGIN", col.m, "end") + hd("PROFIT", col.p, "end") + hd("PRICE", col.pr, "end") + hd("STAFF &amp; BUSES", col.st, "start");
+  s += `<line x1="${dx}" x2="${W}" y1="${hy+9}" y2="${hy+9}" stroke="#e8ebf0"/>`;
+  // group bands first, so branch lines draw on top
+  T.opts.forEach((o,oi)=>{
+    const y0 = top + oi*3*rowH + oi*gap + 2, isRec = oi===T.recIdx;
+    s += `<rect x="${cx-230}" y="${y0}" width="${W-(cx-230)}" height="${rowH*3-4}" rx="10" fill="${isRec?"#f2f7fd":"#fafbfc"}" ${isRec?'stroke="#cfe0f3"':''}/>`;
+  });
   T.opts.forEach((o,oi)=>{
     const ys = [0,1,2].map(li=> top + (oi*3+li)*rowH + oi*gap + rowH/2);
     const cy = ys[1];
     const isRec = oi===T.recIdx;
-    const stroke = isRec ? "#2f6fb2" : "#9aa3b2";
-    const sw = isRec ? 3 : 1.5;
-    // decision -> chance
-    s += `<path d="M${dx+30} ${dy} C ${dx+130} ${dy}, ${cx-150} ${cy}, ${cx-18} ${cy}" fill="none" stroke="${stroke}" stroke-width="${sw}"/>`;
-    s += `<text x="${(dx+cx)/2+40}" y="${cy-8}" font-size="13" font-weight="600" fill="#1d2433" text-anchor="middle">${o.short}${isRec?" ★":""}</text>`;
+    const stroke = isRec ? "#2f6fb2" : "#b5bcc8";
+    const sw = isRec ? 2.4 : 1.4;
+    s += `<path d="M${dx+40} ${dy} C ${dx+150} ${dy}, ${cx-260} ${cy}, ${cx-140} ${cy} L ${cx-15} ${cy}" fill="none" stroke="${stroke}" stroke-width="${sw}"/>`;
+    s += `<text x="${cx-28}" y="${cy-8}" font-size="14" font-weight="700" fill="#1d2433" text-anchor="end" ${NUM}>${o.short}${isRec?"  ★":""}</text>`;
     const c = cls(o.eMargin, o.eProfit);
-    s += `<text x="${(dx+cx)/2+40}" y="${cy+12}" font-size="11.5" fill="${COLORS[c]}" text-anchor="middle">E[margin] ${fmtPct(o.eMargin)} · E[profit] ${fmt$(o.eProfit)}</text>`;
-    // chance node
-    s += `<circle cx="${cx}" cy="${cy}" r="16" fill="#fff" stroke="${stroke}" stroke-width="${isRec?3:2}"/>`;
+    s += `<text x="${cx-28}" y="${cy+16}" font-size="11.5" fill="#5b6475" text-anchor="end" ${NUM}>avg margin <tspan font-weight="700" fill="${COLORS[c]}">${fmtPct(o.eMargin)}</tspan> · avg profit ${fmt$(o.eProfit)}</text>`;
+    s += `<circle cx="${cx}" cy="${cy}" r="14" fill="#fff" stroke="${stroke}" stroke-width="${isRec?2.4:1.8}"/>`;
     o.leaves.forEach((l,li)=>{
       const y=ys[li], k=cls(l.margin,l.profit);
-      s += `<path d="M${cx+16} ${cy} L ${lx-10} ${y}" fill="none" stroke="${stroke}" stroke-width="${isRec?2:1.2}"/>`;
-      s += `<text x="${(cx+lx)/2}" y="${y + (li===0?-6: li===2?14:-6)}" font-size="11.5" fill="#5b6475" text-anchor="middle">${l.N}/wk · ${fmtPct(l.prob,0)}</text>`;
-      s += `<rect x="${lx-10}" y="${y-17}" width="${W-lx}" height="34" rx="7" fill="${COLORS[k]}"/>`;
-      const priceTxt = o.adaptive ? `price ${fmt$(l.price,2)}${l.plan.feasible?"":" (capped)"} · ` : "";
-      s += `<text x="${lx+4}" y="${y+5}" font-size="12.5" fill="#fff"><tspan font-weight="700">${fmtPct(l.margin)}</tspan>  ·  profit ${fmt$(l.profit)}  ·  ${priceTxt}${l.plan.yds} leads, ${l.plan.ydp} counselors, ${l.plan.buses} buses</text>`;
+      s += `<path d="M${cx+14} ${cy} C ${cx+50} ${cy}, ${cx+40} ${y}, ${cx+80} ${y} L ${lx} ${y}" fill="none" stroke="${stroke}" stroke-width="${isRec?1.8:1.1}"/>`;
+      // label pill sitting on the branch line
+      s += `<rect x="${wkX-62}" y="${y-11}" width="${pX-wkX+70}" height="22" rx="11" fill="#fff" stroke="#e2e5eb"/>`;
+      s += `<text x="${wkX}" y="${y+4}" font-size="12" font-weight="650" fill="#1d2433" text-anchor="end" ${NUM}>${l.N}/wk</text>`;
+      s += `<text x="${pX}" y="${y+4}" font-size="12" fill="#5b6475" text-anchor="end" ${NUM}>${fmtPct(l.prob,0)}</text>`;
+      // leaf: tinted card with colored accent bar
+      s += `<rect x="${lx}" y="${y-15}" width="${W-lx-2}" height="30" rx="7" fill="${TINT[k]}"/>`;
+      s += `<rect x="${lx}" y="${y-15}" width="6" height="30" rx="3" fill="${COLORS[k]}"/>`;
+      const priceTxt = fmt$(l.price,2);
+      const capped = o.adaptive && !l.plan.feasible;
+      s += `<text y="${y+4.5}" font-size="12.5" fill="#1d2433" ${NUM}>`
+        + `<tspan x="${col.m}" text-anchor="end" font-weight="700" fill="${COLORS[k]}">${fmtPct(l.margin)}</tspan>`
+        + `<tspan x="${col.p}" text-anchor="end">${fmt$(l.profit)}</tspan>`
+        + `<tspan x="${col.pr}" text-anchor="end">${priceTxt}${capped?"*":""}</tspan>`
+        + `<tspan x="${col.st}" text-anchor="start" fill="#5b6475">${l.plan.yds} leads · ${l.plan.ydp} counselors · ${l.plan.buses} buses</tspan></text>`;
     });
   });
-  // decision square
-  s += `<rect x="${dx-2}" y="${dy-22}" width="34" height="44" fill="#1f3a5f" rx="3"/>`;
-  s += `<text x="${dx+15}" y="${dy+40}" font-size="11.5" fill="#5b6475" text-anchor="middle">Price</text>`;
+  s += `<rect x="${dx}" y="${dy-20}" width="40" height="40" fill="#1f3a5f" rx="5"/>`;
+  s += `<text x="${dx+20}" y="${dy+38}" font-size="11.5" font-weight="600" fill="#5b6475" text-anchor="middle">Price</text>`;
   s += `</svg>`;
-  $("#tree").innerHTML = s;
+  const anyCap = T.opts.some(o=>o.adaptive && o.leaves.some(l=>!l.plan.feasible));
+  $("#tree").innerHTML = s + (anyCap ? `<div class="note" style="margin-top:4px">* Held at the ${fmt$(S.ceiling,2)} ceiling: no price under the ceiling reaches ${roundPct(S.target)}% in that scenario.</div>` : "");
 }
 
 function renderTreeTable(T){

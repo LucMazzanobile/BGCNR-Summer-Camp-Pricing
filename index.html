@@ -150,7 +150,7 @@
       <div class="field"><label>Club ratio<small>campers per staff (BGCNR practice)</small></label><input type="number" step="1" data-k="ratio"></div>
       <div class="field"><label>Legal ratio<small>campers per staff (NY minimum)</small></label><input type="number" step="1" data-k="legal"></div>
       <div class="field"><label>Fringe multiplier<small>benefits</small></label><input type="number" step="0.01" data-k="fringe"></div>
-      <div class="field"><label>Salary calibration<small>multiplier from Mascaro 2026 actuals</small></label><input type="number" step="0.0001" data-k="salcal"></div>
+      <div class="field"><label>Salary calibration<small>Mascaro 2026: $201,508.31 actual ÷ $156,331 predicted</small></label><input type="number" step="0.000001" data-k="salcal"></div>
     </details>
 
     <details>
@@ -273,7 +273,7 @@ const DEFAULTS = {
   cut0:0, cut1:0.20, cut2:0.30, cut3:0.40, cutSel:0,
   tripsWk:1, adm:23, busCost:1089, seats:48, infl:1000,
   lead:5440, groups:4, ydsRate:20, ydsHrs:40, ydpRate:18, ydpHrs:30, ratio:7, legal:12,
-  fringe:1.15, salcal:1.2890,
+  fringe:1.15, salcal:201508.31/156331,   // Mascaro 2026 actual personnel / predicted = 1.28898
   supplies:8.5, food:800, fixed:10000
 };
 let S = {...DEFAULTS};
